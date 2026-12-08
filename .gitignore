@@ -22,3 +22,20 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local planning documents and agent skill installations
+/docs/
+/.agents/
+/.claude/
+/skills-lock.json
+
+# Local environment overrides (keep shareable templates)
+.env.*
+!.env.example
+
+# Generated test output
+/coverage/
+/playwright-report/
+/test-results/
+AGENTS.md
+.nvmrc
