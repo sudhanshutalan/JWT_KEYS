@@ -37,5 +37,8 @@ pnpm-debug.log*
 /coverage/
 /playwright-report/
 /test-results/
-AGENTS.md
+/evidence/
+*.key
+*.pem
 .nvmrc
+AGENTS.md
