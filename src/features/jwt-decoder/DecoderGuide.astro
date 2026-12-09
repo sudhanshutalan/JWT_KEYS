@@ -1,0 +1,19 @@
+<h2>How to inspect a JWT</h2>
+<ol>
+  <li>Paste a compact token into the JWT field, then choose Decode.</li>
+  <li>Inspect the header and payload JSON and the encoded signature separately. Copy a section only when needed.</li>
+  <li>Review timestamp claims as seconds since the Unix epoch and their UTC dates. Choose Clear when finished.</li>
+</ol>
+<h2>Decoding does not establish trust</h2>
+<p>A signed compact JWT has three Base64URL segments separated by dots. Its header describes the algorithm, its payload contains claims, and its signature is encoded binary data. Anyone can construct or alter readable claims. This tool never checks the signature, expected issuer, audience or authorization policy; results remain UNVERIFIED.</p>
+<p>Synthetic timestamp example: <code>exp: 1700000000</code> represents <code>2023-11-14T22:13:20.000Z</code>. A readable expiry is not evidence that the token is authentic. NumericDate uses seconds, not JavaScript milliseconds. Invalid types and dates outside the supported date range are labeled rather than silently converted.</p>
+<h2>Limits and unsupported tokens</h2>
+<p>The compact token limit is 64 KiB (65,536 UTF-8 bytes). Header and payload must be JSON objects with no duplicate member names and at most 64 nesting levels. Malformed Base64URL, invalid UTF-8, empty signatures, unsecured tokens and five-part encrypted JWE tokens are rejected. Header URLs and embedded keys are never fetched or trusted.</p>
+<h2>Common questions</h2>
+<h3>Can I use a decoded role to authorize a request?</h3>
+<p>No. Your application must verify the signature with a trusted key and explicit expected algorithm, then validate the required claims and its own access policy.</p>
+<h3>Why does the signature not display as JSON?</h3>
+<p>The signature is binary data represented as Base64URL, not a JSON document. Copying it does not validate it.</p>
+<h3>Is a JWT encrypted?</h3>
+<p>A signed JWT normally exposes its header and payload to anyone holding it. Do not put confidential data in readable claims merely because the token is signed.</p>
+<p>Reference: <a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519: JSON Web Token</a>.</p>

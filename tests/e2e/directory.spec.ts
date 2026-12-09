@@ -20,7 +20,7 @@ test('T-FR-PAGE-004: search, membership filter and keyboard reset stay local', a
   await expect(search).toBeFocused();
   await expect(category).toHaveValue('');
   await expect(search).toHaveValue('');
-  await expect(status).toHaveText('1 tool');
+  await expect(status).toHaveText('4 tools');
   await expect(page).toHaveURL(/\/tools\/$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

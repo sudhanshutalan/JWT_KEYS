@@ -1,4 +1,12 @@
+<h2>How to convert URL-safe text</h2>
+<ol><li>Choose Encode for UTF-8 text or Decode for Base64URL.</li><li>Paste a value and select the matching action to compute locally.</li><li>Copy the result explicitly or choose Clear. Editing input or changing mode removes the old result.</li></ol>
 <h2>URL-safe Base64 and JWT segments</h2>
 <p>Base64URL uses <code>-</code> and <code>_</code> instead of standard Base64’s <code>+</code> and <code>/</code>. Encoding omits padding: <code>f</code> becomes <code>Zg</code>. Decoding accepts both <code>Zg</code> and the correctly padded <code>Zg==</code>, but not spaces or line breaks.</p>
 <p>Compact signed JWTs use unpadded Base64URL. Paste a header or payload segment to read its UTF-8 text, not the entire token. Encoding is not encryption, and reading claims does not verify a signature. Binary signatures need not be valid UTF-8.</p>
 <p>The limit is 1 MiB (1,048,576 UTF-8 bytes), measured before encoding or after decoding.</p>
+<h2>Common questions</h2>
+<h3>Can I paste standard Base64?</h3>
+<p>Only when it also uses the URL-safe alphabet. Values containing + or / are rejected; use the standard Base64 tool instead. Incorrect padding and noncanonical padding bits are also rejected.</p>
+<h3>Does URL-safe mean safe to share?</h3>
+<p>No. URL-safe describes the alphabet, not confidentiality. Keep tokens and confidential text out of URLs, logs and shared links. This tool returns UTF-8 text, not arbitrary binary files.</p>
+<p>The examples above are synthetic. Reference: <a href="https://www.rfc-editor.org/rfc/rfc4648#section-5">RFC 4648 §5: Base64URL</a>.</p>

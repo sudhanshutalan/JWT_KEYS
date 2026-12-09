@@ -29,7 +29,14 @@ test('D-001: mobile disclosure, Escape, outside click and breakpoint reset', asy
   await menu.press('Enter');
   await expect(nav).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(nav.getByRole('link', { name: 'Home' })).toBeFocused();
+  const jwtGroup = nav.locator('summary', { hasText: 'JWT Tools' });
+  await expect(jwtGroup).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link', { name: 'JWT Decoder', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(jwtGroup).toBeFocused();
+  await expect(nav.getByRole('link', { name: 'JWT Decoder', exact: true })).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await expect(nav).toBeHidden();

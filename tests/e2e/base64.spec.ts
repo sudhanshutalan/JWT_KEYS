@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('T-FR-B64-001–004: explicit conversion, mode invalidation, errors and empty success', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto('http://127.0.0.1:4329/base64/');
+  await page.goto('/base64-encoder-decoder/');
   const input = page.getByRole('textbox');
   const output = page.locator('pre');
   await input.fill('f');
@@ -27,7 +27,7 @@ test('T-FR-B64-001–004: explicit conversion, mode invalidation, errors and emp
 });
 
 test('T-FR-B64URL-001–003: mode change removes output and wrong alphabet identifies the field', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4329/base64url/');
+  await page.goto('/base64url-encoder-decoder/');
   const input = page.getByRole('textbox');
   const output = page.locator('pre');
   await input.fill('🌍');

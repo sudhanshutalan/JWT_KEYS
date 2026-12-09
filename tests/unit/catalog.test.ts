@@ -8,10 +8,10 @@ const [home, generator] = tools;
 describe('catalog publication and ownership (FR-PAGE-006,007,018; SEO-003–006)', () => {
   it('keeps unfinished MVP tools and empty categories out of discovery and generated paths', () => {
     expect(tools).toHaveLength(11);
-    expect(catalog.getPublishedRoutes()).toEqual(new Set(['/', '/tools/']));
-    expect(catalog.getPublishedTools().map(tool => tool.id)).toEqual([home.id]);
-    expect(catalog.getPublishedCategories().map(category => category.id)).toEqual(home.categoryIds);
-    expect(catalog.getToolStaticPaths()).toEqual([]);
+    expect(catalog.getPublishedRoutes()).toEqual(new Set(['/', '/tools/', '/jwt-decoder/', '/base64-encoder-decoder/', '/base64url-encoder-decoder/']));
+    expect(catalog.getPublishedTools().map(tool => tool.id)).toEqual([home.id, 'jwt-decoder', 'base64-encoder-decoder', 'base64url-encoder-decoder']);
+    expect(catalog.getPublishedCategories().map(category => category.id)).toEqual(['jwt', 'key-generators', 'encoding']);
+    expect(catalog.getToolStaticPaths().map(path => path.params.toolSlug)).toEqual(['jwt-decoder', 'base64-encoder-decoder', 'base64url-encoder-decoder']);
   });
 
   it('rejects duplicate identity, missing homepage, invalid references and category membership', () => {
@@ -20,7 +20,7 @@ describe('catalog publication and ownership (FR-PAGE-006,007,018; SEO-003–006)
       { ...generator, id: home.id }, { ...generator, slug: '' }, { ...generator, slug: 'blogs' },
       { ...generator, relatedToolIds: ['missing'] }, { ...generator, relatedToolIds: [generator.id] },
       { ...generator, categoryIds: [] }, { ...generator, relatedArticleIds: ['missing'] },
-    ]) expect(() => createCatalog([home, tool])).toThrow();
+    ]) expect(() => createCatalog([{ ...home, relatedToolIds: [] }, tool])).toThrow();
   });
 
   it('rejects route and asset collisions, including drafts and normalized output names', () => {

@@ -1,0 +1,74 @@
+---
+import ToolWorkspace from '@/components/ui/ToolWorkspace.astro';
+---
+<jwt-decoder data-decoder>
+  <p><strong>UNVERIFIED</strong> — Decoding does not verify a signature or make claims trustworthy.</p>
+  <ToolWorkspace action="Decode" label="JWT Decoder">
+    <label for="jwt-input">Compact JWT</label>
+    <textarea id="jwt-input" spellcheck="false" autocomplete="off"></textarea>
+    <div slot="metadata">
+      {['Header', 'Payload', 'Signature', 'Dates'].map(label => <section><h2>{label}</h2><pre data-section={label}></pre>{label !== 'Dates' && <button type="button" data-copy-section={label}>Copy {label.toLowerCase()}</button>}</section>)}
+    </div>
+  </ToolWorkspace>
+</jwt-decoder>
+<script>
+  import { mountToolWorkspace } from '@/components/ui/tool-workspace';
+  import { parseCompactJwt } from '@/lib/jwt/parse';
+  import { formatNumericDate } from './dates';
+  class JwtDecoder extends HTMLElement {
+    private dispose?: () => void;
+    connectedCallback() {
+    if (this.dispose) return;
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    const workspace = this.querySelector<HTMLElement>('[data-workspace]')!;
+    const input = this.querySelector<HTMLTextAreaElement>('textarea')!;
+    const sections = this.querySelectorAll<HTMLElement>('[data-section]');
+    let revision = 0;
+    const status = workspace.querySelector<HTMLElement>('[role=status]')!;
+    status.id = 'jwt-status';
+    input.setAttribute('aria-describedby', status.id);
+    const reset = () => { revision++; input.removeAttribute('aria-invalid'); sections.forEach(section => { section.textContent = ''; }); };
+    input.addEventListener('input', reset, options);
+    input.addEventListener('change', reset, options);
+    const cleanup = mountToolWorkspace(workspace, {
+      sensitive: false,
+      supported: () => typeof TextDecoder !== 'undefined' && typeof atob === 'function',
+      validate: () => {
+        reset();
+        const parsed = parseCompactJwt(input.value);
+        if (!parsed.ok) input.setAttribute('aria-invalid', 'true');
+        return parsed.ok ? { valid: true, snapshot: parsed } : { valid: false, message: parsed.error };
+      },
+      run: async parsed => {
+        const values: Record<string, string> = {
+          Header: JSON.stringify(parsed.header, null, 2), Payload: JSON.stringify(parsed.payload, null, 2), Signature: parsed.signature,
+          Dates: ['exp', 'iat', 'nbf'].filter(name => Object.hasOwn(parsed.payload, name)).map(name => `${name}: ${formatNumericDate(parsed.payload[name])}`).join('\n') || 'No NumericDate claims present.',
+        };
+        sections.forEach(section => { section.textContent = values[section.dataset.section!]!; });
+        return 'UNVERIFIED';
+      },
+      clearInputs: () => { input.value = ''; reset(); },
+    });
+    this.querySelectorAll<HTMLButtonElement>('[data-copy-section]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const current = revision;
+        const section = [...sections].find(item => item.dataset.section === button.dataset.copySection)!;
+        if (!section.textContent) return;
+        let message = 'Copied.';
+        try { await navigator.clipboard.writeText(section.textContent); }
+        catch { message = 'Copy failed. Select the section to copy manually.'; }
+        if (current === revision) workspace.querySelector<HTMLElement>('[role=status]')!.textContent = message;
+      }, options);
+    });
+    this.dispose = () => { events.abort(); cleanup(); };
+    }
+    disconnectedCallback() { this.dispose?.(); this.dispose = undefined; }
+  }
+  customElements.define('jwt-decoder', JwtDecoder);
+</script>
+<style>
+  jwt-decoder { display: block; min-inline-size: 0; }
+  textarea { color: var(--ui-text); background: var(--ui-panel); font: inherit; display: block; inline-size: 100%; min-block-size: 8rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

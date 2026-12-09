@@ -6,12 +6,16 @@ import { catalog } from '../lib/catalog/build';
 import Base64Workspace from '../features/base64/Base64Workspace.astro';
 import Base64Guide from '../features/base64/Base64Guide.astro';
 
+import DecoderWorkspace from '../features/jwt-decoder/DecoderWorkspace.astro';
+import DecoderGuide from '../features/jwt-decoder/DecoderGuide.astro';
+
 import Base64UrlGuide from '../features/base64/Base64UrlGuide.astro';
 
 export const getStaticPaths = () => catalog.getToolStaticPaths();
 
 // Populate with trusted imports as each feature and its guide are implemented.
 const implementations: ReadonlyMap<string, { view: AstroComponentFactory; guide: AstroComponentFactory }> = new Map([
+  ['jwt-decoder', { view: DecoderWorkspace, guide: DecoderGuide }],
   ['base64url-encoder-decoder', { view: Base64Workspace, guide: Base64UrlGuide }],
   ['base64-encoder-decoder', { view: Base64Workspace, guide: Base64Guide }],
 ]);
@@ -23,4 +27,8 @@ const { view: View, guide: Guide } = implementation;
 <ToolLayout {tool}>
   <View format={tool.id === 'base64url-encoder-decoder' ? 'base64url' : 'base64'} />
   <Guide slot="guide" />
+  <section slot="related" aria-labelledby="related-tools">
+    <h2 id="related-tools">Related tools</h2>
+    <ul>{catalog.getRelatedTools(tool.id).map(related => <li><a href={related.route}>{related.title}</a></li>)}</ul>
+  </section>
 </ToolLayout>

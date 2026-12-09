@@ -8,7 +8,7 @@ const [home, generator, decoder] = tools;
 it('T-FR-PAGE-007: projects only published members, links and non-home static paths', () => {
   const fixture = createCatalog([
     { ...home, status: 'published', relatedToolIds: [generator.id, decoder.id] },
-    { ...generator, status: 'published' }, decoder,
+    { ...generator, status: 'published' }, { ...decoder, status: 'draft', relatedToolIds: [] },
   ]);
   const navigation = navigationFor(fixture);
   expect(navigation.groups.map(group => group.title)).toEqual(['JWT Tools']);
