@@ -1,0 +1,37 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getBreadcrumbs } from '../data/breadcrumbs';
+import { getBlogUrl } from '../data/routes';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  author: string;
+  publishedAt: string;
+  updatedAt?: string;
+  publishedPaths?: ReadonlySet<string>;
+}
+const { slug, title, description, author, publishedAt, updatedAt, publishedPaths } = Astro.props;
+if (!author.trim() || !Number.isFinite(Date.parse(publishedAt)) ||
+    (updatedAt !== undefined && !(Date.parse(updatedAt) >= Date.parse(publishedAt)))) {
+  throw new Error('Expected article author and valid publication dates');
+}
+const current = getBlogUrl(slug);
+const breadcrumbs = getBreadcrumbs({ label: title, href: current }, 'blogs');
+---
+<BaseLayout {title} {description} {current} {breadcrumbs} {publishedPaths}
+  details={{ type: 'article', headline: title, author, publishedAt, updatedAt }}>
+  <div class="site-container">
+    <article class="reading-container">
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <p>By {author} · Published <time datetime={publishedAt}>{publishedAt}</time>
+        {updatedAt && <> · Updated <time datetime={updatedAt}>{updatedAt}</time></>}
+      </p>
+      <slot name="toc" />
+      <slot />
+      <slot name="related" />
+    </article>
+  </div>
+</BaseLayout>

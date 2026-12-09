@@ -1,0 +1,27 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getBreadcrumbs } from '../data/breadcrumbs';
+import type { ToolDefinition } from '../types/catalog';
+
+interface Props {
+  tool: Pick<ToolDefinition, 'title' | 'description' | 'seoTitle' | 'seoDescription'> & { route: string };
+  publishedPaths?: ReadonlySet<string>;
+}
+const { tool, publishedPaths } = Astro.props;
+const breadcrumbs = getBreadcrumbs({ label: tool.title, href: tool.route }, 'tools');
+---
+<BaseLayout title={tool.seoTitle} description={tool.seoDescription} current={tool.route}
+  details={{ type: 'tool', name: tool.title }} {breadcrumbs} {publishedPaths}>
+  <div class="site-container">
+    <div class="workspace-container" data-clarity-mask="true">
+      <h1>{tool.title}</h1>
+      <p>{tool.description}</p>
+      <slot />
+      <slot name="status" />
+    </div>
+    <div class="reading-container">
+      <slot name="guide" />
+      <slot name="related" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getBreadcrumbs } from '../data/breadcrumbs';
+
+interface Props {
+  title: string;
+  description: string;
+  current: string;
+  section?: 'handbook';
+  indexable?: boolean;
+  publishedPaths?: ReadonlySet<string>;
+}
+const { title, description, current, section, indexable, publishedPaths } = Astro.props;
+const breadcrumbs = getBreadcrumbs({ label: title, href: current }, section);
+---
+<BaseLayout {title} {description} {current} {breadcrumbs} {indexable} {publishedPaths}>
+  <div class="site-container">
+    <div class="reading-container">
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

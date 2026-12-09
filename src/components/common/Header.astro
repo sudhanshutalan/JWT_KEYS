@@ -1,0 +1,51 @@
+---
+import { ROUTES } from '../../data/routes';
+import { catalog } from '../../lib/catalog/build';
+import { navigationFor } from './navigation';
+import ThemeControl from './ThemeControl.astro';
+
+interface Props { current: string }
+const { current } = Astro.props;
+const { groups, pages } = navigationFor(catalog);
+---
+<header>
+  <div class="site-container bar">
+    <a class="brand" href={ROUTES.HOME} aria-label="JWTKeys home">JWTKeys</a>
+    <nav id="primary-navigation" aria-label="Primary">
+      {groups.map(group => (
+        <details name="tool-groups">
+          <summary>{group.title}</summary>
+          <div class="panel">
+            {group.links.map(link => <a href={link.route} aria-current={current === link.route ? 'page' : undefined}>{link.title}</a>)}
+          </div>
+        </details>
+      ))}
+      {pages.map(link => <a href={link.route} aria-current={current === link.route ? 'page' : undefined}>{link.title}</a>)}
+    </nav>
+    <ThemeControl />
+    <button type="button" id="navigation-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu</button>
+  </div>
+</header>
+<script is:inline src="/navigation.js" defer></script>
+
+<style>
+  header { border-bottom: 1px solid var(--ui-border); background: var(--ui-background); }
+  .bar, nav { display: flex; align-items: center; gap: var(--space-lg); }
+  .bar { min-height: 64px; justify-content: space-between; }
+  a, summary, button { color: var(--ui-text); }
+  a { text-decoration: none; }
+  a:hover, a[aria-current] { text-decoration: underline; text-underline-offset: .25em; }
+  .brand { font-size: 1.25rem; font-weight: 650; letter-spacing: -.04em; }
+  button, summary { cursor: pointer; }
+  button { border: 1px solid var(--ui-border-control); border-radius: var(--radius-button); background: var(--ui-panel); padding: var(--space-sm); }
+  details { position: relative; }
+  .panel { position: absolute; z-index: 2; top: 100%; min-width: 14rem; padding: var(--space-md); background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: var(--radius-button); }
+  .panel a { display: block; padding: var(--space-xs); }
+  @media (max-width: 47.999rem) {
+    .bar { min-height: 60px; flex-wrap: wrap; gap: var(--space-sm); padding-block: var(--space-sm); }
+    nav { order: 1; width: 100%; align-items: stretch; flex-direction: column; gap: var(--space-sm); }
+    .bar:has(button:not([hidden])[aria-expanded="false"]) nav { display: none; }
+    .panel { position: static; min-width: 0; }
+  }
+  @media (min-width: 48rem) { button { display: none; } }
+</style>

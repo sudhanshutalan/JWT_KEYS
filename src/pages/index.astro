@@ -1,11 +1,129 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolWorkspace from '../components/ui/ToolWorkspace.astro';
+import { ROUTES } from '../data/routes';
+import { tools } from '../data/tools';
+import { minimumBytes } from '../features/jwt-secret-generator/secret';
+import { catalog } from '../lib/catalog/build';
+const publishedRoutes = catalog.getPublishedRoutes();
+const categories = catalog.getPublishedCategories().filter(category => publishedRoutes.has(category.route));
+const relatedTools = catalog.getRelatedTools('jwt-secret-generator');
+const home = tools.find(tool => tool.id === 'jwt-secret-generator')!;
 ---
+<BaseLayout title={home.seoTitle} description={home.seoDescription} current={ROUTES.HOME} indexable={false} details={{type:'tool', name:home.title}}>
+  <div class="site-container home">
+    <h1>{home.title}</h1>
+    <p class="intro">Create a random signing key for HMAC-based JWTs. The key is generated in your browser.</p>
+    <div class="grid">
+      <div class="card" id="secret-generator">
+        <ToolWorkspace label="Signing secret" action="Generate secret">
+          <div class="controls">
+            <div><label for="secret-algorithm">Algorithm</label><select id="secret-algorithm" name="algorithm">{Object.keys(minimumBytes).map(key => <option>{key}</option>)}</select></div>
+            <div><label for="secret-length">Key length (bytes)</label><input id="secret-length" name="length" type="number" value="32" min="32" max="1024" step="1" required /></div>
+            <div><label for="secret-encoding">Output encoding</label><select id="secret-encoding" name="encoding"><option>Base64URL</option><option>Base64</option><option>Hex</option></select></div>
+          </div>
+          <p slot="metadata" data-counts></p>
+        </ToolWorkspace>
+      </div>
+      <aside><h2>Minimum key lengths</h2><table><thead><tr><th>Algorithm</th><th>Raw bytes</th></tr></thead><tbody>
+        {Object.entries(minimumBytes).map(([name, bytes]) => <tr><th scope="row"><code>{name}</code></th><td>{bytes}</td></tr>)}
+      </tbody></table></aside>
+    </div>
+    <div class="guide">
+      <p>The generator uses your browser’s random number generator. It does not send the key to JWTKeys or save it between visits. Copying puts it on your device’s clipboard.</p>
+      <nav aria-label="Signing key workflow">
+        <a href="#use-key">Use the key</a> · <a href="#decode-key">Decode it in your app</a> · <a href="#rotate-key">Rotate it</a>
+        {relatedTools.map(tool => <a href={tool.route}>{tool.title}</a>)}
+      </nav>
+      {categories.length > 0 && <nav aria-label="Featured categories">{categories.map(category => <a href={category.route}>{category.title}</a>)}</nav>}
+      <section id="use-key"><h2>Using your signing key</h2>
+        <p>An HMAC secret is shared: any service that can verify a token with it can also sign one. Keep the key on trusted servers, not in a browser app or mobile client.</p>
+        <ol>
+          <li>Choose the algorithm your verifier expects. The generator starts at its minimum key length; you can increase it up to 1,024 bytes.</li>
+          <li>Select <strong>Generate secret</strong> and copy the result into your secret manager. Record the encoding alongside it.</li>
+          <li>Configure both signer and verifier with the same decoded bytes and an explicit expected algorithm.</li>
+        </ol>
+      </section>
+      <section id="decode-key"><h2>Decode the key in your app</h2>
+        <p>For the default Base64URL output, configure your secret manager to supply the encoded value as <code>JWT_SECRET</code>. These examples recover the raw signing bytes; they do not create or verify a token.</p>
+        <h3>Node.js</h3><pre><code>{`const key = Buffer.from(process.env.JWT_SECRET, 'base64url');`}</code></pre>
+        <h3>Python</h3><pre><code>{`import base64
+import os
 
-<Layout>
-	<Welcome />
-</Layout>
+encoded = os.environ["JWT_SECRET"]
+key = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))`}</code></pre>
+        <h3>PHP</h3><pre><code>{`$key = base64_decode(
+    strtr(getenv('JWT_SECRET'), '-_', '+/'),
+    true
+);`}</code></pre>
+        <p>Selected Hex or standard Base64 instead? Use the matching decoder rather than treating the displayed characters as the key bytes.</p>
+      </section>
+      <section id="rotate-key"><h2>Storing and rotating secrets</h2>
+        <p>Use a separate secret for each environment. Keep it out of source control, URLs and logs. For planned rotation, configure verifiers to accept the new key before switching signers. Retire the old key once tokens signed with it have expired. If a key leaks, revoke it promptly rather than waiting for expiry.</p>
+      </section>
+      <section><h2>Common questions</h2>
+        <details><summary>Does a longer encoding make a stronger key?</summary><p>No. The same 32 random bytes occupy 64 Hex, 44 padded Base64 or 43 unpadded Base64URL characters. All three represent the same 256 bits.</p></details>
+        <details><summary>Can I use this secret with RS256?</summary><p>No. RS256 uses an RSA private key for signing and a public key for verification, not a shared HMAC secret.</p></details>
+        <details><summary>Does signing hide the payload?</summary><p>No. A signed JWT protects integrity after verification, but its payload is readable without the secret.</p></details>
+      </section>
+      <section><h2>Related guides</h2>
+        <ul><li><a href="https://www.rfc-editor.org/rfc/rfc7518#section-3.2">HMAC signing and minimum key sizes (RFC 7518)</a></li>
+        <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html">OWASP guide to storing and rotating secrets</a></li></ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  import { mountToolWorkspace } from '../components/ui/tool-workspace';
+  import { minimumBytes, checkSettings, generateSecret } from '../features/jwt-secret-generator/secret';
+  const root = document.querySelector<HTMLElement>('#secret-generator [data-workspace]')!;
+  const algorithm = root.querySelector<HTMLSelectElement>('[name=algorithm]')!;
+  const length = root.querySelector<HTMLInputElement>('[name=length]')!;
+  const format = root.querySelector<HTMLSelectElement>('[name=encoding]')!;
+  const counts = root.querySelector<HTMLElement>('[data-counts]')!;
+  function resetLength() {
+    const entry = Object.entries(minimumBytes).find(([name]) => name === algorithm.value);
+    length.min = String(entry?.[1] ?? minimumBytes.HS256);
+    length.value = length.min;
+  }
+  algorithm.addEventListener('change', resetLength);
+  mountToolWorkspace(root, {
+    sensitive: true,
+    supported: () => window.isSecureContext && typeof window.crypto?.getRandomValues === 'function',
+    validate: () => checkSettings(algorithm.value, length.valueAsNumber, format.value),
+    async run(settings) {
+      const value = generateSecret(settings);
+      counts.textContent = `${settings.algorithm} · ${settings.length} bytes · ${settings.length * 8} bits · ${value.length} encoded characters`;
+      return value;
+    },
+    clearInputs() {
+      algorithm.value = 'HS256';
+      format.value = 'Base64URL';
+      resetLength();
+      counts.textContent = '';
+    },
+  });
+</script>
+<style>
+  .home { max-width: 68rem; padding-block: var(--space-section); }
+  h1 { font-weight: 650; }
+  .intro, .guide p { color: var(--ui-text-secondary); }
+  .intro { margin: var(--space-sm) 0 var(--space-xxl); }
+  .grid { display: grid; gap: var(--space-xl); align-items: start; }
+  .card, aside { min-width: 0; padding: var(--space-xl); border: 1px solid var(--ui-border); border-radius: var(--radius-card); }
+  aside { background: var(--ui-surface); }
+  aside h2, .card :global(legend) { font-size: 1.2rem; font-weight: 600; }
+  .card :global(fieldset) { padding: 0; border: 0; }
+  .controls { display: grid; gap: var(--space-md); margin-block: var(--space-lg) var(--space-xl); }
+  input, select { width: 100%; display: block; margin-top: var(--space-xs); padding: var(--space-sm); color: var(--ui-text); background: var(--ui-panel); border: 1px solid var(--ui-border-control); border-radius: var(--radius-input); }
+  table { width: 100%; border-collapse: collapse; margin-top: var(--space-md); }
+  td, th { text-align: start; padding-block: var(--space-xs); }
+  thead { color: var(--ui-text-muted); font-size: .85rem; border-bottom: 1px solid var(--ui-border); }
+  .guide { max-width: 65ch; margin-top: var(--space-xxl); }
+  .guide section { margin-block: var(--space-xxl); }
+  .guide pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-md); background: var(--ui-surface); }
+  .guide summary, .guide li { padding-block: var(--space-xs); }
+  .guide p, .card :global([role=status]:not(:empty)), [data-counts] { margin-block: var(--space-md); }
+  @media (min-width: 38rem) { .controls { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  @media (min-width: 54rem) { .grid { grid-template-columns: 2fr 1fr; } }
+</style>

@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light;
+  --ui-primary: light-dark(#533AFD, #A39AFF);
+  --ui-primary-hover: light-dark(#4434D4, #B9B2FF);
+  --ui-primary-pressed: light-dark(#2E2B8C, #9185F7);
+  --ui-on-primary: light-dark(#FFFFFF, #101020);
+  --ui-background: light-dark(#FFFFFF, #0A101D);
+  --ui-surface: light-dark(#F6F9FC, #111A2B);
+  --ui-panel: light-dark(#FFFFFF, #111A2B);
+  --ui-text: light-dark(#0D253D, #F1F5F9);
+  --ui-text-secondary: light-dark(#273951, #CBD5E1);
+  --ui-text-muted: light-dark(#52647B, #94A3B8);
+  --ui-border: light-dark(#E3E8EE, #28354A);
+  --ui-border-control: light-dark(#75869B, #71839D);
+  --ui-selected: light-dark(#EEEDFF, #25234A);
+  --ui-focus: light-dark(#533AFD, #A39AFF);
+  --ui-success: light-dark(#166534, #86EFAC);
+  --ui-success-surface: light-dark(#F0FDF4, #142B24);
+  --ui-warning: light-dark(#854D0E, #FDE68A);
+  --ui-warning-surface: light-dark(#FFFBEB, #332713);
+  --ui-error: light-dark(#B91C1C, #FCA5A5);
+  --ui-error-surface: light-dark(#FEF2F2, #381E29);
+  --ui-info: light-dark(#1D4ED8, #93C5FD);
+  --ui-info-surface: light-dark(#EFF6FF, #182B47);
+  --ui-code-surface: light-dark(#F1F5F9, #0D1524);
+  --ui-jwt-header: light-dark(#6D28D9, #C4B5FD);
+  --ui-jwt-payload: light-dark(#0F766E, #5EEAD4);
+  --ui-jwt-signature: light-dark(#92400E, #FCD34D);
+  --radius-xs: 4px;
+  --radius-input: 6px;
+  --radius-button: 8px;
+  --radius-card: 10px;
+  --radius-overlay: 12px;
+  --radius-pill: 9999px;
+  --space-xxs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+  --space-section: 48px;
+  --space-huge: 64px;
+  --font-body: Geist, system-ui, sans-serif;
+  --font-code: 'Geist Mono', ui-monospace, monospace;
+}
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }

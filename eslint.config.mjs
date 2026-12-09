@@ -3,7 +3,7 @@ import astro from 'eslint-plugin-astro';
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['dist/**', '.astro/**', '.agents/**', '.claude/**'] },
+  { ignores: ['dist/**', 'evidence/**', '.astro/**', '.agents/**', '.claude/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

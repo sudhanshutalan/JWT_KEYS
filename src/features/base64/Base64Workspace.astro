@@ -1,0 +1,70 @@
+---
+import ToolWorkspace from '../../components/ui/ToolWorkspace.astro';
+interface Props { format?: 'base64' | 'base64url' }
+const { format = 'base64' } = Astro.props;
+---
+<base64-workspace data-format={format}>
+  <ToolWorkspace label="Text conversion" action="Encode">
+    <div role="radiogroup" aria-label="Conversion mode">
+      <label><input type="radio" name="mode" value="encode" checked /> Encode</label>
+      <label><input type="radio" name="mode" value="decode" /> Decode</label>
+    </div>
+    <label><span data-input-label>UTF-8 text</span>
+      <textarea rows="7" autocomplete="off" spellcheck="false"></textarea>
+    </label>
+    <p slot="metadata" data-count></p>
+  </ToolWorkspace>
+</base64-workspace>
+<style>
+  textarea { display: block; width: 100%; font: inherit; color: var(--ui-text); background: var(--ui-panel); }
+  @media (min-width: 768px) {
+    base64-workspace :global([data-workspace]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+    base64-workspace :global([data-result]) { grid-column: 2; grid-row: 1; }
+    base64-workspace :global([role=status]) { grid-column: 1 / -1; }
+  }
+</style>
+<script>
+  import { mountToolWorkspace } from '../../components/ui/tool-workspace';
+  import { convertBase64 } from './convert';
+
+  class Base64Workspace extends HTMLElement {
+    dispose?: () => void;
+    connectedCallback() {
+      const format = this.dataset.format === 'base64url' ? 'base64url' : 'base64';
+      const encodedLabel = format === 'base64url' ? 'Base64URL text' : 'Base64 text';
+      const text = this.querySelector('textarea')!;
+      const decode = this.querySelector<HTMLInputElement>('[value=decode]')!;
+      const output = this.querySelector('pre')!;
+      const count = this.querySelector<HTMLElement>('[data-count]')!;
+      const status = this.querySelector<HTMLElement>('[role=status]')!;
+      status.id = 'base64-status';
+      text.setAttribute('aria-describedby', status.id);
+      const updateLabels = () => {
+        this.querySelector('[data-input-label]')!.textContent = decode.checked ? encodedLabel : 'UTF-8 text';
+        this.querySelector('[data-process]')!.textContent = decode.checked ? 'Decode' : 'Encode';
+        output.setAttribute('aria-label', decode.checked ? 'UTF-8 text' : encodedLabel);
+        text.removeAttribute('aria-invalid');
+      };
+      this.addEventListener('input', updateLabels);
+      updateLabels();
+      const cleanup = mountToolWorkspace(this.querySelector('section')!, {
+        sensitive: false,
+        supported: () => typeof TextEncoder !== 'undefined' && typeof TextDecoder !== 'undefined'
+          && typeof atob === 'function' && typeof btoa === 'function',
+        validate: () => {
+          const result = convertBase64(text.value, decode.checked ? 'decode' : 'encode', format);
+          if (result.valid) {
+            const label = decode.checked ? 'UTF-8 text' : encodedLabel;
+            count.textContent = label + ' · Input bytes: ' + result.inputBytes + ' · Output characters: ' + Array.from(result.snapshot).length;
+          } else text.setAttribute('aria-invalid', 'true');
+          return result;
+        },
+        run: async value => value,
+        clearInputs: () => { text.value = ''; updateLabels(); },
+      });
+      this.dispose = () => { this.removeEventListener('input', updateLabels); cleanup(); };
+    }
+    disconnectedCallback() { this.dispose?.(); }
+  }
+  customElements.define('base64-workspace', Base64Workspace);
+</script>

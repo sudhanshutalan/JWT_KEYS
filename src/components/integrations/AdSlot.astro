@@ -1,0 +1,9 @@
+---
+import type { PageKind } from '../../config/integrations';
+interface Props { pageKind: PageKind }
+---
+<aside aria-label="Advertisement" data-ad-placement={Astro.props.pageKind}>Advertisement</aside>
+<style>
+  aside { min-block-size: 6rem; margin-block: var(--space-lg); text-align: center; }
+  @media (min-width: 48rem) { aside { min-block-size: 8rem; } }
+</style>

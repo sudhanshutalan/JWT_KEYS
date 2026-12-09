@@ -1,0 +1,36 @@
+---
+import '@/styles/global.css';
+import Integrations from '@/components/integrations/Integrations.astro';
+import ToolWorkspace from '@/components/ui/ToolWorkspace.astro';
+---
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Shared tool fixture</title></head><body>
+<main><h1>Shared tool fixture</h1><fixture-workspace>
+  <ToolWorkspace label="Synthetic fixture" action="Process">
+    <label>Synthetic text (1–32 characters) <input maxlength="32" autocomplete="off" /></label>
+  </ToolWorkspace>
+</fixture-workspace>
+<Integrations pageKind="tool" consent={{ analytics: 'denied', advertising: 'denied', replay: 'denied' }} />
+</main>
+<script>
+  import { mountToolWorkspace } from '@/components/ui/tool-workspace';
+  class FixtureWorkspace extends HTMLElement {
+    dispose?: () => void;
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      this.dispose = mountToolWorkspace(this.querySelector('section')!, {
+        sensitive: true,
+        supported: () => !!window.crypto.subtle,
+        validate: () => input.value.length && input.value.length <= 32
+          ? { valid: true, snapshot: input.value } : { valid: false, message: 'Enter 1–32 characters.' },
+        clearInputs: () => { input.value = ''; },
+        run: async value => {
+          await new Promise(resolve => setTimeout(resolve, 200));
+          if (value === 'failure') throw new Error('Private fixture error');
+          return value;
+        },
+      });
+    }
+    disconnectedCallback() { this.dispose?.(); }
+  }
+  customElements.define('fixture-workspace', FixtureWorkspace);
+</script></body></html>

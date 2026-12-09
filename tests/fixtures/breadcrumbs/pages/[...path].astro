@@ -1,0 +1,49 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import ResourceLayout from '@/layouts/ResourceLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBreadcrumbs } from '@/data/breadcrumbs';
+import { ROUTES, getCategoryUrl, getToolUrl, getBlogUrl, getHandbookUrl } from '@/data/routes';
+
+export function getStaticPaths() {
+  const pages = [
+    [ROUTES.HOME, 'Home'], [ROUTES.TOOLS, 'Tools'], [ROUTES.BLOGS, 'Blogs'],
+    [ROUTES.HANDBOOK, 'Handbook'], [ROUTES.ABOUT, 'About'],
+    [getToolUrl('jwt-decoder'), 'JWT Decoder', 'tools'],
+    [getCategoryUrl('hashing'), 'Hashing', 'tools'],
+    [getBlogUrl('example'), 'Example </script><script>fixture()</script>' + 'x'.repeat(70), 'blogs'],
+    [getHandbookUrl('example'), 'Example chapter', 'handbook'],
+  ] as const;
+  const publishedPaths = new Set<string>(pages.map(([href]) => href));
+  return pages.map(([href, label, section]) => ({
+    params: { path: href.slice(1, -1) || undefined },
+    props: { href, label, breadcrumbs: getBreadcrumbs({ label, href }, section), publishedPaths },
+  }));
+}
+const { href, label, breadcrumbs, publishedPaths } = Astro.props;
+---
+{href === getToolUrl('jwt-decoder') ? (
+  <ToolLayout tool={{ title: label, description: 'Inspect the sample token.', route: href,
+    seoTitle: 'Inspect a JWT', seoDescription: 'Read the header and payload of a sample token.' }} {publishedPaths}>
+    <section aria-label="Decoder workspace">Sample workspace</section>
+    <p slot="status">Decoding does not verify a signature.</p>
+    <section slot="guide"><h2>How to decode a token</h2><p>Inspect each decoded segment as untrusted text.</p></section>
+    <a slot="related" href={ROUTES.TOOLS}>Browse tools</a>
+  </ToolLayout>
+) : href === getBlogUrl('example') ? (
+  <BlogLayout slug="example" title={label} description="An example of token inspection." author="Fixture author"
+    publishedAt="2026-12-01" updatedAt="2026-12-02" {publishedPaths}>
+    <nav slot="toc" aria-label="Contents"><a href="#inspection">Inspection</a></nav>
+    <h2 id="inspection">Inspection</h2>
+    <a slot="related" href={getToolUrl('jwt-decoder')}>JWT Decoder</a>
+  </BlogLayout>
+) : href === ROUTES.ABOUT ? (
+  <ResourceLayout title={label} current={href} description="About the test project." indexable={false} {publishedPaths}>
+    <p>Resource body</p>
+  </ResourceLayout>
+) : (
+  <BaseLayout current={href} title={label} description={label + ' fixture page.'} {breadcrumbs} {publishedPaths}>
+    <h1>{label}</h1>
+  </BaseLayout>
+)}

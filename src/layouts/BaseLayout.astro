@@ -1,0 +1,57 @@
+---
+import "@/styles/global.css";
+import Integrations from '../components/integrations/Integrations.astro';
+import Header from "../components/common/Header.astro";
+import Footer from "../components/common/Footer.astro";
+import Breadcrumbs from '../components/common/Breadcrumbs.astro';
+import type { BreadcrumbItem } from '../data/breadcrumbs';
+import { ROUTES } from '../data/routes';
+import { catalog } from '../lib/catalog/build';
+
+import SEOHead, { type PageDetails } from '../components/seo/SEOHead.astro';
+
+interface Props {
+  description: string;
+  details?: PageDetails;
+  title: string;
+  current: string;
+  breadcrumbs?: readonly BreadcrumbItem[];
+  indexable?: boolean;
+  publishedPaths?: ReadonlySet<string>;
+}
+const { title, description, details, current, breadcrumbs, indexable = true, publishedPaths = catalog.getPublishedRoutes() } = Astro.props;
+const showBreadcrumbs = current !== ROUTES.HOME && current !== ROUTES.NOT_FOUND;
+if (showBreadcrumbs && (!breadcrumbs || breadcrumbs[0]?.href !== ROUTES.HOME || breadcrumbs.at(-1)?.href !== current)) {
+  throw new Error('Expected breadcrumb trail from Home to current page');
+}
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<script is:inline src="/theme.js"></script>
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<SEOHead {title} {description} {current} {publishedPaths} {indexable} {details} />
+	</head>
+	<body>
+		<a class="skip" href="#main-content">Skip to main content</a>
+		<Header current={current} />
+		<main id="main-content" tabindex="-1">
+      {showBreadcrumbs && breadcrumbs && <Breadcrumbs items={breadcrumbs} publishedPaths={publishedPaths} indexable={indexable} />}
+      <slot />
+      <Integrations pageKind={current === ROUTES.HOME ? 'home' : details?.type ?? 'resource'} />
+    </main>
+		<Footer current={current} />
+	</body>
+</html>
+
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  main { position: relative; flex: 1; }
+  .skip { position: absolute; top: var(--space-sm); left: var(--space-sm); transform: translateY(-200%); z-index: 3; background: var(--ui-panel); color: var(--ui-text); padding: var(--space-sm); }
+  .skip:focus { transform: none; }
+</style>

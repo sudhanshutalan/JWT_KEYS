@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBreadcrumbs } from '../data/breadcrumbs';
+import { ROUTES } from '../data/routes';
+import { catalog } from '../lib/catalog/build';
+
+const tools = catalog.getPublishedTools();
+const categories = catalog.getPublishedCategories();
+const groups = categories.map(category => ({
+  ...category, members: tools.filter(tool => tool.primaryCategoryId === category.id),
+})).filter(group => group.members.length);
+const current = ROUTES.TOOLS;
+const breadcrumbs = getBreadcrumbs({ label: 'Tools', href: current });
+---
+<BaseLayout title="Developer tools | JWTKeys" description="Browse JWT and cryptography tools by name, task or category." {current} {breadcrumbs}>
+  <div class="site-container directory">
+    <h1>Developer tools</h1>
+    <p>Browse JWT and cryptography tools by name, task or category.</p>
+    <div id="filters" hidden>
+      <label>Search tools<input type="search" id="tool-search" /></label>
+      <div class="field"><label for="tool-category">Category</label><select id="tool-category">
+        <option value="">All categories</option>
+        {categories.map(category => <option value={category.id}>{category.title}</option>)}
+      </select></div>
+      <button type="button" id="clear-filters">Clear filters</button>
+    </div>
+    <p role="status"></p>
+    {groups.map(group => <section data-group>
+      <h2>{group.title}</h2>
+      <ul>{group.members.map(tool => <li data-search={[tool.title, ...tool.aliases, tool.description].join('\n').toLowerCase()} data-categories={tool.categoryIds.join(' ')}>
+        <a href={tool.route}><strong>{tool.title}</strong><span aria-hidden="true"> →</span><p>{tool.description}</p></a>
+      </li>)}</ul>
+    </section>)}
+  </div>
+</BaseLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('#tool-search')!;
+  const category = document.querySelector<HTMLSelectElement>('#tool-category')!;
+  const groups = document.querySelectorAll<HTMLElement>('[data-group]');
+  const status = document.querySelector<HTMLElement>('.directory [role=status]')!;
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const group of groups) {
+      let matches = 0;
+      for (const card of group.querySelectorAll<HTMLElement>('[data-search]')) {
+        card.hidden = !card.dataset.search!.includes(query) ||
+          (category.value !== '' && !card.dataset.categories!.split(' ').includes(category.value));
+        if (!card.hidden) matches++;
+      }
+      group.hidden = matches === 0;
+      count += matches;
+    }
+    status.textContent = count ? count + (count === 1 ? ' tool' : ' tools') : 'No matching tools. Clear filters to see all tools.';
+  }
+  search.addEventListener('input', filter);
+  category.addEventListener('change', filter);
+  document.querySelector('#clear-filters')!.addEventListener('click', () => {
+    search.value = '';
+    category.value = '';
+    filter();
+    search.focus();
+  });
+  filter();
+  document.querySelector<HTMLElement>('#filters')!.hidden = false;
+</script>
+
+<style>
+  .directory { padding-block: var(--space-xl) var(--space-section); }
+  #filters:not([hidden]) { display: flex; align-items: end; flex-wrap: wrap; gap: var(--space-md); }
+  .field, label { display: grid; gap: var(--space-xs); }
+  button, input, select { font: inherit; color: var(--ui-text); background: var(--ui-panel); border: 1px solid var(--ui-border-control); border-radius: var(--radius-input); padding: var(--space-sm); }
+  button { cursor: pointer; }
+  ul { display: grid; gap: var(--space-lg); list-style: none; padding: 0; }
+  li a { display: block; height: 100%; padding: var(--space-lg); border: 1px solid var(--ui-border); border-radius: var(--radius-card); color: var(--ui-primary); }
+  li p { margin-bottom: 0; font-size: .9375rem; color: var(--ui-text-secondary); }
+  strong { font-size: 1.125rem; }
+  @media (max-width: 39.999rem) { label:first-child { width: 100%; } input { min-width: 0; } }
+  @media (min-width: 40rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

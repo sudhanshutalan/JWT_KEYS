@@ -1,0 +1,26 @@
+---
+interface Props { action: string; label: string }
+const { action, label } = Astro.props;
+---
+<section data-clarity-mask="true" data-workspace aria-label={label}>
+  <p data-js-notice>Enable JavaScript to use this tool.</p>
+  <fieldset disabled>
+    <legend>{label}</legend>
+    <slot />
+    <button type="button" data-process>{action}</button>
+    <button type="button" data-clear>Clear</button>
+  </fieldset>
+  <p role="status" aria-atomic="true"></p>
+  <div data-result hidden>
+    <pre aria-label="Result"></pre>
+    <slot name="metadata" />
+    <button type="button" data-reveal>Reveal</button>
+    <button type="button" data-copy>Copy</button>
+  </div>
+</section>
+<style>
+  fieldset { min-inline-size: 0; border: 1px solid var(--ui-border-control); border-radius: var(--radius-card); padding: var(--space-lg); }
+  button { color: var(--ui-text); background: var(--ui-panel); border: 1px solid var(--ui-border-control); border-radius: var(--radius-button); padding: var(--space-sm) var(--space-md); }
+  [data-process] { background: var(--ui-primary); color: var(--ui-on-primary); }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-code); padding: var(--space-md); background: var(--ui-code-surface); }
+</style>

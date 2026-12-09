@@ -40,5 +40,4 @@ pnpm-debug.log*
 /evidence/
 *.key
 *.pem
-.nvmrc
 AGENTS.md

@@ -1,0 +1,23 @@
+---
+import { catalog } from '../../lib/catalog/build';
+import { navigationFor } from './navigation';
+interface Props { current: string }
+const { current } = Astro.props;
+const { pages, groups } = navigationFor(catalog);
+---
+<footer>
+  <div class="site-container columns">
+    <div><strong>JWTKeys</strong><p>JWT and cryptography tools for developers.</p></div>
+    <nav aria-label="Footer">
+      {pages.map(link => <a href={link.route} aria-current={link.route === current ? 'page' : undefined}>{link.title}</a>)}
+      {groups.map(group => <section><h2>{group.title}</h2>{group.links.map(link => <a href={link.route} aria-current={link.route === current ? 'page' : undefined}>{link.title}</a>)}</section>)}
+    </nav>
+  </div>
+</footer>
+<style>
+  footer { border-top: 1px solid var(--ui-border); background: var(--ui-surface); padding-block: var(--space-xl); }
+  .columns, nav { display: flex; flex-wrap: wrap; gap: var(--space-xl); justify-content: space-between; }
+  h2, p { margin: 0; font-size: 1rem; }
+  p { color: var(--ui-text-muted); }
+  a { display: block; color: var(--ui-text); }
+</style>

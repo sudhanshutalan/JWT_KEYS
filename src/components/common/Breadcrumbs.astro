@@ -1,0 +1,46 @@
+---
+import type { BreadcrumbItem } from '../../data/breadcrumbs';
+import { getCanonicalUrl } from '../../data/routes';
+
+interface Props {
+  items: readonly BreadcrumbItem[];
+  publishedPaths: ReadonlySet<string>;
+  indexable: boolean;
+}
+
+const { items, publishedPaths, indexable } = Astro.props;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(({ label, href }, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: label,
+    item: getCanonicalUrl(href, publishedPaths),
+  })),
+};
+---
+<nav aria-label="Breadcrumb" class="site-container">
+  <ol>
+    {items.map(({ label, href }, index) => (
+      <li>
+        {index > 0 && <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+          <path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" />
+        </svg>}
+        {index === items.length - 1
+          ? <span aria-current="page">{label}</span>
+          : <a href={href}>{label}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>
+{indexable && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+
+<style>
+  nav { padding-block: var(--space-md); font-size: 0.875rem; }
+  ol, li { display: flex; align-items: center; gap: var(--space-sm); }
+  ol { flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  li { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  svg { flex: none; }
+  a, svg { color: var(--ui-text-muted); }
+</style>

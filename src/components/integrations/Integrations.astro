@@ -1,0 +1,9 @@
+---
+import { initialConsent, permitsVendor, type Consent, type PageKind } from '../../config/integrations';
+import AdSlot from './AdSlot.astro';
+
+interface Props { pageKind: PageKind; consent?: Consent }
+const { pageKind, consent = initialConsent } = Astro.props;
+// Static rendering has no visitor consent. Never infer a grant from the build environment.
+---
+{permitsVendor('adsense', consent) && <AdSlot {pageKind} />}
